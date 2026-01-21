@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kinoteatr - Booking</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Bebas Neue', cursive;
+            background: linear-gradient(135deg, #2d1b3d 0%, #1a0f26 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            font-size: 4em;
+            color: #ff1744;
+            text-shadow: 0 0 20px rgba(255, 23, 68, 0.5);
+            letter-spacing: 3px;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.3em;
+            color: #b39ddb;
+            letter-spacing: 2px;
+        }
+
+        .booking-timer {
+            display: none;
+            background: linear-gradient(135deg, rgba(255, 23, 68, 0.3) 0%, rgba(106, 74, 122, 0.3) 100%);
+            border: 3px solid #ff1744;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px auto 40px;
+            max-width: 800px;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(255, 23, 68, 0.6);
+        }
+
+        .booking-timer.show {
+            display: block;
+            animation: slideDown 0.5s ease, pulse 2s infinite 0.5s;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                box-shadow: 0 0 40px rgba(255, 23, 68, 0.6);
+                transform: scale(1);
+            }
+            50% { 
+                box-shadow: 0 0 60px rgba(255, 23, 68, 0.9);
+                transform: scale(1.02);
+            }
+        }
+
+        .booking-timer h3 {
+            color: #ff1744;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px rgba(255, 23, 68, 0.7);
+        }
+
+        .booking-timer .timer {
+            font-size: 4em;
+            color: #4caf50;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 0 0 25px rgba(76, 175, 80, 0.7);
+            letter-spacing: 5px;
+        }
+
+        .booking-timer .seats-info {
+            color: #b39ddb;
+            font-size: 1.5em;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+        }
+
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .movie-card {
+            background: rgba(45, 27, 61, 0.6);
+            border: 2px solid #ff1744;
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .movie-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 23, 68, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .movie-card:hover::before {
+            left: 100%;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 30px rgba(255, 23, 68, 0.3);
+        }
+
+        .movie-card h3 {
+            font-size: 2.2em;
+            color: #ff1744;
+            margin-bottom: 15px;
+            line-height: 1.2;
+        }
+
+        .movie-card p {
+            font-size: 1.3em;
+            color: #b39ddb;
+            margin-bottom: 10px;
+        }
+
+        .movie-card .price {
+            font-size: 1.5em;
+            color: #4caf50;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+
+        .movie-card button {
+            background: #ff1744;
+            color: #fff;
+            border: none;
+            padding: 15px 30px;
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.5em;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .movie-card button:hover {
+            background: #d50032;
+            transform: scale(1.05);
+        }
+
+        .booking-section {
+            background: rgba(45, 27, 61, 0.8);
+            border: 3px solid #ff1744;
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .booking-section.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .screen {
+            background: linear-gradient(to bottom, #ff1744, #d50032);
+            height: 15px;
+            width: 90%;
+            margin: 30px auto;
+            border-radius: 50% / 100%;
+            box-shadow: 0 5px 30px rgba(255, 23, 68, 0.8);
+        }
+
+        .screen-label {
+            text-align: center;
+            color: #b39ddb;
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            letter-spacing: 5px;
+        }
+
+        .seats-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 12px;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 30px;
+            background: rgba(26, 15, 38, 0.5);
+            border-radius: 15px;
+        }
+
+        .seat {
+            aspect-ratio: 1;
+            background: #4a3a5a;
+            border: 2px solid #6a4a7a;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1em;
+            color: #b39ddb;
+            font-weight: bold;
+        }
+
+        .seat:hover:not(.booked) {
+            background: #ff1744;
+            border-color: #ff1744;
+            transform: scale(1.15);
+            box-shadow: 0 0 15px rgba(255, 23, 68, 0.5);
+            color: #fff;
+        }
+
+        .seat.selected {
+            background: #ff1744;
+            border-color: #d50032;
+            color: #fff;
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(255, 23, 68, 0.6);
+        }
+
+        .seat.booked {
+            background: #2a1a3a;
+            border-color: #3a2a4a;
+            cursor: not-allowed;
+            opacity: 0.4;
+            color: #666;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.3em;
+        }
+
+        .legend-box {
+            width: 35px;
+            height: 35px;
+            border-radius: 8px;
+            border: 2px solid;
+        }
+
+        .booking-info {
+            background: rgba(255, 23, 68, 0.1);
+            border: 2px solid #ff1744;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 25px 0;
+            text-align: center;
+        }
+
+        .booking-info p {
+            font-size: 1.6em;
+            color: #b39ddb;
+            margin: 10px 0;
+        }
+
+        .booking-info span {
+            color: #ff1744;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .confirm-booking button {
+            background: #ff1744;
+            color: #fff;
+            border: none;
+            padding: 18px 50px;
+            font-family: 'Bebas Neue', cursive;
+            font-size: 2em;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(255, 23, 68, 0.4);
+        }
+
+        .confirm-booking button:hover:not(:disabled) {
+            background: #d50032;
+            transform: scale(1.08);
+            box-shadow: 0 8px 25px rgba(255, 23, 68, 0.6);
+        }
+
+        .confirm-booking button:disabled {
+            background: #555;
+            cursor: not-allowed;
+            transform: none;
+            opacity: 0.5;
+        }
+
+        .info-box {
+            background: rgba(255, 23, 68, 0.15);
+            border: 2px solid #ff1744;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 25px 0;
+            text-align: center;
+        }
+
+        .info-box h2 {
+            color: #ff1744;
+            font-size: 2.8em;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px rgba(255, 23, 68, 0.5);
+        }
+
+        .info-box p {
+            color: #b39ddb;
+            font-size: 1.5em;
+            letter-spacing: 1px;
+        }
+
+        .back-button {
+            background: #6a4a7a;
+            color: #fff;
+            border: none;
+            padding: 14px 28px;
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.5em;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-bottom: 25px;
+            transition: all 0.3s;
+        }
+
+        .back-button:hover {
+            background: #7a5a8a;
+            transform: translateX(-8px);
+            box-shadow: 0 5px 15px rgba(106, 74, 122, 0.5);
+        }
+
+        .admin-button {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #6a4a7a;
+            color: #fff;
+            border: none;
+            padding: 15px;
+            font-size: 2em;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(106, 74, 122, 0.5);
+            width: 65px;
+            height: 65px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .admin-button:hover {
+            background: #ff1744;
+            transform: rotate(180deg) scale(1.15);
+        }
+
+        .admin-panel {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: #2d1b3d;
+            border: 3px solid #ff1744;
+            border-radius: 20px;
+            padding: 40px;
+            z-index: 10001;
+            max-width: 550px;
+            width: 90%;
+            box-shadow: 0 10px 50px rgba(255, 23, 68, 0.5);
+        }
+
+        .admin-panel h2 {
+            color: #ff1744;
+            margin-bottom: 25px;
+            font-size: 2.5em;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(255, 23, 68, 0.5);
+        }
+
+        .admin-panel button {
+            background: #ff1744;
+            color: #fff;
+            border: none;
+            padding: 15px 30px;
+            font-family: 'Bebas Neue', cursive;
+            font-size: 1.4em;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 8px 0;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .admin-panel button:hover {
+            background: #d50032;
+            transform: scale(1.03);
+        }
+
+        .admin-panel button:last-child {
+            background: #6a4a7a;
+            margin-top: 15px;
+        }
+
+        .admin-panel button:last-child:hover {
+            background: #7a5a8a;
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 10000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎬 KINOTEATR BOOKING</h1>
+            <p class="subtitle">ZAMONAVIY BOOKING TIZIMI</p>
+        </header>
+
+        <div id="bookingTimer" class="booking-timer">
+            <h3 id="timerMovieTitle">🎬 Kino nomi</h3>
+            <div class="timer" id="countdown">00:00:00</div>
+            <div class="seats-info" id="timerSeats">🎫 Joylaringiz: </div>
+        </div>
+
+        <div id="moviesSection">
+            <div class="movies-grid" id="moviesGrid"></div>
+        </div>
+
+        <div id="bookingSection" class="booking-section">
+            <button class="back-button" id="backBtn">← Orqaga</button>
+            
+            <div class="info-box">
+                <h2 id="movieTitle"></h2>
+                <p id="movieInfo"></p>
+            </div>
+
+            <div class="screen-label">EKRAN</div>
+            <div class="screen"></div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-box" style="background: #4a3a5a; border-color: #6a4a7a;"></div>
+                    <span>Bo'sh</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box" style="background: #ff1744; border-color: #d50032;"></div>
+                    <span>Tanlangan</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box" style="background: #2a1a3a; border-color: #3a2a4a; opacity: 0.4;"></div>
+                    <span>Band</span>
+                </div>
+            </div>
+
+            <div class="seats-grid" id="seatsGrid"></div>
+
+            <div class="confirm-booking" style="text-align: center; margin-top: 40px;">
+                <div class="booking-info">
+                    <p>Tanlangan joylar: <span id="seatCount">0</span></p>
+                    <p>Jami narx: <span id="totalPrice">0</span> so'm</p>
+                </div>
+                <button id="confirmBtn">Booking tasdiqlash</button>
+            </div>
+        </div>
+    </div>
+
+    <button class="admin-button" id="adminBtn">⚙️</button>
+    <div class="overlay" id="overlayEl"></div>
+    <div class="admin-panel" id="adminPanel">
+        <h2>🔧 ADMIN PANEL</h2>
+        <button id="addMovieBtn">➕ Kino qo'shish</button>
+        <button id="clearBtn">🗑️ Barcha bookinglarni o'chirish</button>
+        <button id="statsBtn">📊 Statistika ko'rish</button>
+        <button id="closeAdminBtn">❌ Yopish</button>
+    </div>
+
+    <script>
+        // Storage funksiyalari - YANGILANDI
+        var Storage = {
+            save: function(key, data) {
+                try {
+                    var jsonData = JSON.stringify(data);
+                    // localStorage'ga saqlash (artifact'da ishlamasa xotiraga)
+                    try {
+                        localStorage.setItem('cinema_' + key, jsonData);
+                        console.log('✅ localStorage ga saqlandi:', key);
+                    } catch (e) {
+                        // Agar localStorage ishlamasa, window obyektiga
+                        window['cinema_' + key] = jsonData;
+                        console.log('✅ Xotiraga saqlandi:', key);
+                    }
+                } catch (e) {
+                    console.error('❌ Saqlashda xato:', e);
+                }
+            },
+            
+            load: function(key) {
+                try {
+                    var data = null;
+                    // localStorage dan yuklash
+                    try {
+                        data = localStorage.getItem('cinema_' + key);
+                        if (data) {
+                            console.log('✅ localStorage dan yuklandi:', key);
+                            return JSON.parse(data);
+                        }
+                    } catch (e) {
+                        // Agar localStorage ishlamasa, window'dan
+                        data = window['cinema_' + key];
+                        if (data) {
+                            console.log('✅ Xotiradan yuklandi:', key);
+                            return JSON.parse(data);
+                        }
+                    }
+                    return null;
+                } catch (e) {
+                    console.error('❌ Yuklashda xato:', e);
+                    return null;
+                }
+            },
+            
+            clear: function() {
+                try {
+                    localStorage.removeItem('cinema_movies');
+                    localStorage.removeItem('cinema_bookings');
+                    localStorage.removeItem('cinema_userBooking');
+                } catch (e) {
+                    window['cinema_movies'] = null;
+                    window['cinema_bookings'] = null;
+                    window['cinema_userBooking'] = null;
+                }
+                console.log('🗑️ Xotira tozalandi');
+            }
+        };
+
+        // Default ma'lumotlar
+        var defaultMovies = [
+            { id: 1, title: 'Avatar: The Way of Water', time: '19:00', price: 50000 },
+            { id: 2, title: 'Oppenheimer', time: '21:00', price: 45000 },
+            { id: 3, title: 'Dune: Part Two', time: '18:30', price: 55000 },
+            { id: 4, title: 'Barbie', time: '20:00', price: 40000 },
+            { id: 5, title: 'Spider-Man', time: '17:00', price: 48000 },
+            { id: 6, title: 'Inception', time: '22:00', price: 42000 }
+        ];
+
+        var defaultBookings = {
+            1: [5, 6, 15, 16, 25],
+            2: [10, 11, 20, 30],
+            3: [7, 8, 17, 18],
+            4: [12, 13, 22, 23],
+            5: [1, 2, 3, 11, 12],
+            6: [14, 15, 24, 25, 35]
+        };
+
+        // Ma'lumotlarni yuklash
+        var savedMovies = Storage.load('movies');
+        var savedBookings = Storage.load('bookings');
+        var savedUserBooking = Storage.load('userBooking');
+
+        var APP = {
+            movies: savedMovies || defaultMovies,
+            bookings: savedBookings || defaultBookings,
+            currentMovie: null,
+            selectedSeats: [],
+            userBooking: savedUserBooking || null,
+            timerInterval: null
+        };
+
+        // Ma'lumotlarni saqlash
+        function saveData() {
+            Storage.save('movies', APP.movies);
+            Storage.save('bookings', APP.bookings);
+            Storage.save('userBooking', APP.userBooking);
+        }
+
+        function loadMovies() {
+            var grid = document.getElementById('moviesGrid');
+            grid.innerHTML = '';
+            
+            APP.movies.forEach(function(m) {
+                var booked = (APP.bookings[m.id] || []).length;
+                var free = 50 - booked;
+                var color = free > 20 ? '#4caf50' : free > 10 ? '#ff9800' : '#f44336';
+                
+                var card = document.createElement('div');
+                card.className = 'movie-card';
+                card.innerHTML = 
+                    '<h3>' + m.title + '</h3>' +
+                    '<p>⏰ Vaqt: ' + m.time + '</p>' +
+                    '<p class="price">💰 ' + m.price.toLocaleString() + ' so\'m</p>' +
+                    '<p style="color: ' + color + ';">📍 Bo\'sh: ' + free + '/50</p>' +
+                    '<button data-id="' + m.id + '" class="booking-btn">🎫 Booking</button>';
+                grid.appendChild(card);
+            });
+
+            document.querySelectorAll('.booking-btn').forEach(function(btn) {
+                btn.addEventListener('click', function() {
+                    selectMovie(parseInt(this.getAttribute('data-id')));
+                });
+            });
+        }
+
+        function selectMovie(id) {
+            APP.currentMovie = APP.movies.find(function(x) { return x.id === id; });
+            if (!APP.currentMovie) return;
+            
+            APP.selectedSeats = [];
+            var booked = APP.bookings[id] || [];
+            
+            document.getElementById('movieTitle').textContent = APP.currentMovie.title;
+            document.getElementById('movieInfo').textContent = 'Vaqt: ' + APP.currentMovie.time + ' | Narx: ' + APP.currentMovie.price.toLocaleString() + ' so\'m';
+            document.getElementById('moviesSection').style.display = 'none';
+            document.getElementById('bookingSection').classList.add('active');
+            
+            var grid = document.getElementById('seatsGrid');
+            grid.innerHTML = '';
+            
+            for (var i = 1; i <= 50; i++) {
+                (function(num) {
+                    var seat = document.createElement('div');
+                    seat.className = 'seat';
+                    seat.textContent = num;
+                    
+                    if (booked.indexOf(num) !== -1) {
+                        seat.classList.add('booked');
+                    } else {
+                        seat.addEventListener('click', function() {
+                            var idx = APP.selectedSeats.indexOf(num);
+                            if (idx === -1) {
+                                APP.selectedSeats.push(num);
+                                this.classList.add('selected');
+                            } else {
+                                APP.selectedSeats.splice(idx, 1);
+                                this.classList.remove('selected');
+                            }
+                            updateInfo();
+                        });
+                    }
+                    grid.appendChild(seat);
+                })(i);
+            }
+            updateInfo();
+        }
+
+        function updateInfo() {
+            var count = APP.selectedSeats.length;
+            var total = count * APP.currentMovie.price;
+            document.getElementById('seatCount').textContent = count;
+            document.getElementById('totalPrice').textContent = total.toLocaleString();
+            document.getElementById('confirmBtn').disabled = count === 0;
+        }
+
+        function confirmBooking() {
+            if (APP.selectedSeats.length === 0) return;
+            
+            var sorted = APP.selectedSeats.slice().sort(function(a, b) { return a - b; });
+            var total = APP.selectedSeats.length * APP.currentMovie.price;
+            
+            APP.bookings[APP.currentMovie.id] = (APP.bookings[APP.currentMovie.id] || []).concat(APP.selectedSeats);
+            
+            APP.userBooking = {
+                movie: APP.currentMovie,
+                seats: sorted,
+                total: total
+            };
+            
+            saveData(); // MA'LUMOTLARNI SAQLASH
+            
+            alert('✅ SIZ TASDIQLADINGIZ!\n\n' +
+                '🎬 Kino: ' + APP.currentMovie.title + '\n' +
+                '⏰ Vaqt: ' + APP.currentMovie.time + '\n' +
+                '🎫 Joylaringiz: ' + sorted.join(', ') + '\n' +
+                '💰 To\'langan: ' + total.toLocaleString() + ' so\'m\n\n' +
+                '🎉 Kinoga xush kelibsiz!');
+            
+            startTimer();
+            goBack();
+        }
+
+        function startTimer() {
+            if (!APP.userBooking) return;
+            
+            document.getElementById('timerMovieTitle').textContent = '🎬 ' + APP.userBooking.movie.title + ' - ' + APP.userBooking.movie.time;
+            document.getElementById('timerSeats').textContent = '🎫 Joylaringiz: ' + APP.userBooking.seats.join(', ');
+            document.getElementById('bookingTimer').classList.add('show');
+            
+            var movieTime = APP.userBooking.movie.time.split(':');
+            var today = new Date();
+            var movieDate = new Date(today.getFullYear(), today.getMonth(), today.getDate(), parseInt(movieTime[0]), parseInt(movieTime[1]), 0);
+            
+            if (movieDate < today) {
+                movieDate.setDate(movieDate.getDate() + 1);
+            }
+            
+            if (APP.timerInterval) clearInterval(APP.timerInterval);
+            
+            APP.timerInterval = setInterval(function() {
+                var now = new Date();
+                var diff = movieDate - now;
+                
+                if (diff <= 0) {
+                    clearInterval(APP.timerInterval);
+                    document.getElementById('countdown').textContent = '🎬 KINO BOSHLANDI!';
+                    document.getElementById('countdown').style.color = '#ff1744';
+                    return;
+                }
+                
+                var hours = Math.floor(diff / (1000 * 60 * 60));
+                var minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                var seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                
+                document.getElementById('countdown').textContent = 
+                    (hours < 10 ? '0' : '') + hours + ':' +
+                    (minutes < 10 ? '0' : '') + minutes + ':' +
+                    (seconds < 10 ? '0' : '') + seconds;
+            }, 1000);
+        }
+
+        function goBack() {
+            document.getElementById('bookingSection').classList.remove('active');
+            document.getElementById('moviesSection').style.display = 'block';
+            APP.currentMovie = null;
+            APP.selectedSeats = [];
+            loadMovies();
+        }
+
+        function toggleAdmin() {
+            var panel = document.getElementById('adminPanel');
+            var overlay = document.getElementById('overlayEl');
+            
+            if (panel.style.display === 'block') {
+                panel.style.display = 'none';
+                overlay.style.display = 'none';
+            } else {
+                panel.style.display = 'block';
+                overlay.style.display = 'block';
+            }
+        }
+
+        function closeAdmin() {
+            document.getElementById('adminPanel').style.display = 'none';
+            document.getElementById('overlayEl').style.display = 'none';
+        }
+
+        function clearAllBookings() {
+            if (!confirm('⚠️ DIQQAT!\n\nBarcha bookinglarni o\'chirmoqchimisiz?')) return;
+            
+            APP.bookings = {
+                1: [], 2: [], 3: [], 4: [], 5: [], 6: []
+            };
+            
+            if (APP.timerInterval) {
+                clearInterval(APP.timerInterval);
+            }
+            document.getElementById('bookingTimer').classList.remove('show');
+            APP.userBooking = null;
+            
+            saveData(); // MA'LUMOTLARNI SAQLASH
+            
+            alert('✅ Barcha bookinglar o\'chirildi!');
+            loadMovies();
+            closeAdmin();
+        }
+
+        function showStatistics() {
+            var totalBooked = 0;
+            var totalRevenue = 0;
+            var msg = '📊 STATISTIKA\n═══════════════════════\n\n';
+            
+            APP.movies.forEach(function(m) {
+                var count = (APP.bookings[m.id] || []).length;
+                var earn = count * m.price;
+                totalBooked += count;
+                totalRevenue += earn;
+                
+                msg += '🎬 ' + m.title + '\n';
+                msg += '   ⏰ ' + m.time + '\n';
+                msg += '   🎫 ' + count + '/50 joy\n';
+                msg += '   💰 ' + earn.toLocaleString() + ' so\'m\n\n';
+            });
+            
+            msg += '═══════════════════════\n';
+            msg += '💼 JAMI:\n';
+            msg += '🎫 ' + totalBooked + '/300 joy\n';
+            msg += '📊 ' + Math.round((totalBooked / 300) * 100) + '%\n';
+            msg += '💰 ' + totalRevenue.toLocaleString() + ' so\'m';
+            
+            alert(msg);
+        }
+
+        function addNewMovie() {
+            var title = prompt('🎬 Kino nomini kiriting:');
+            if (!title) return;
+            
+            var time = prompt('⏰ Vaqtni kiriting (masalan: 19:00):');
+            if (!time) return;
+            
+            var priceStr = prompt('💰 Narxni kiriting (so\'mda):');
+            if (!priceStr) return;
+            
+            var price = parseInt(priceStr);
+            if (isNaN(price) || price <= 0) {
+                alert('❌ Noto\'g\'ri narx!');
+                return;
+            }
+            
+            var newId = APP.movies.length > 0 ? Math.max.apply(Math, APP.movies.map(function(m) { return m.id; })) + 1 : 1;
+            
+            var newMovie = {
+                id: newId,
+                title: title,
+                time: time,
+                price: price
+            };
+            
+            APP.movies.push(newMovie);
+            APP.bookings[newId] = [];
+            
+            saveData(); // MA'LUMOTLARNI SAQLASH
+            
+            alert('✅ Kino qo\'shildi!\n\n🎬 ' + title + '\n⏰ ' + time + '\n💰 ' + price.toLocaleString() + ' so\'m');
+            loadMovies();
+            closeAdmin();
+        }
+
+        // Event Listeners
+        document.getElementById('backBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            console.log('Orqaga bosildi');
+            goBack();
+        });
+        
+        document.getElementById('confirmBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            console.log('Tasdiqlash bosildi');
+            confirmBooking();
+        });
+        
+        document.getElementById('adminBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            console.log('Admin tugmasi bosildi');
+            toggleAdmin();
+        });
+        
+        document.getElementById('overlayEl').addEventListener('click', function(e) {
+            e.preventDefault();
+            console.log('Overlay bosildi');
+            closeAdmin();
+        });
+        
+        document.getElementById('closeAdminBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            console.log('Yopish bosildi');
+            closeAdmin();
+        });
+        
+        document.getElementById('addMovieBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            console.log('Kino qo\'shish bosildi');
+            addNewMovie();
+        });
+        
+        document.getElementById('clearBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            console.log('O\'chirish bosildi');
+            clearAllBookings();
+        });
+        
+        document.getElementById('statsBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            console.log('Statistika bosildi');
+            showStatistics();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && document.getElementById('adminPanel').style.display === 'block') {
+                closeAdmin();
+            }
+        });
+
+        // Sahifa yuklanganda
+        loadMovies();
+        if (APP.userBooking) {
+            startTimer();
+        }
+    </script>
+</body>
+</html>
